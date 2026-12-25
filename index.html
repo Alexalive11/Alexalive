@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>evelyn live — Age Verification</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #141417;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #ffffff;
+      --accent-text: #0b0b0d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.06), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .brand {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .gate-overlay {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .badge {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button, a.btn {
+      appearance: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active, a.btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-no {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-no:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-yes {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+    }
+
+    .btn-yes:hover {
+      opacity: 0.92;
+    }
+
+    .state-view {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .state-view.active {
+      display: block;
+    }
+
+    .gate-overlay.hidden {
+      display: none;
+    }
+
+    .secondary-link {
+      margin-top: 18px;
+      display: inline-block;
+      color: var(--muted);
+      font-size: 0.88rem;
+      background: none;
+      border: none;
+      text-decoration: underline;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 18+ Gate Card -->
+  <main class="gate-overlay" id="gateCard" aria-live="polite">
+    <div class="brand">evelyn live</div>
+    <div class="badge">18+</div>
+    <h1>Are you 18 or older?</h1>
+    <p>
+      You must be 18 years or older to continue to this website.
+      Please confirm your age before proceeding.
+    </p>
+    <div class="actions">
+      <button type="button" class="btn-no" id="noBtn">No, Exit</button>
+      <button type="button" class="btn-yes" id="yesBtn">Yes, I'm 18+</button>
+    </div>
+  </main>
+
+  <!-- Shown when user clicks "No, Exit" -->
+  <section class="state-view" id="exitView" aria-live="polite">
+    <div class="brand">evelyn live</div>
+    <div class="badge">!</div>
+    <h1>Access Restricted</h1>
+    <p>
+      This page is intended for visitors aged 18 and above. You have been safely kept out of the restricted section.
+    </p>
+    <a class="btn btn-yes" href="https://www.google.com">Go to Safe Page</a>
+    <br />
+    <button type="button" class="secondary-link" id="resetFromExit">Back to Age Gate</button>
+  </section>
+
+  <!-- Shown when user clicks "Yes, I'm 18+" -->
+  <section class="state-view" id="allowedView" aria-live="polite">
+    <div class="brand">evelyn live</div>
+    <div class="badge">OK</div>
+    <h1>Welcome to evelyn live</h1>
+    <p>
+      Age verified. Here you can place your main content, links, or redirect users to another page.
+    </p>
+    <button type="button" class="secondary-link" id="resetFromAllowed">Lock Gate Again</button>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "evelyn_live_age_gate_v1";
+
+    // Optional: set URLs if you want instant redirect instead of showing the section
+    const REDIRECT_ON_NO = "";   // e.g. "https://example.com/safe"
+    const REDIRECT_ON_YES = "";  // e.g. "https://example.com/home"
+
+    const gateCard = document.getElementById("gateCard");
+    const exitView = document.getElementById("exitView");
+    const allowedView = document.getElementById("allowedView");
+
+    function showView(state) {
+      gateCard.classList.add("hidden");
+      exitView.classList.remove("active");
+      allowedView.classList.remove("active");
+
+      if (state === "no") {
+        exitView.classList.add("active");
+      } else if (state === "yes") {
+        allowedView.classList.add("active");
+      } else {
+        gateCard.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("noBtn").addEventListener("click", () => {
+      sessionStorage.setItem(STORAGE_KEY, "no");
+      if (REDIRECT_ON_NO) {
+        window.location.href = REDIRECT_ON_NO;
+        return;
+      }
+      showView("no");
+    });
+
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      sessionStorage.setItem(STORAGE_KEY, "yes");
+      if (REDIRECT_ON_YES) {
+        window.location.href = REDIRECT_ON_YES;
+        return;
+      }
+      showView("yes");
+    });
+
+    document.getElementById("resetFromExit").addEventListener("click", () => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      showView(null);
+    });
+
+    document.getElementById("resetFromAllowed").addEventListener("click", () => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      showView(null);
+    });
+
+    // Restore choice for the current browser session
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved === "no" || saved === "yes") {
+      showView(saved);
+    }
+  </script>
+</body>
+</html>
